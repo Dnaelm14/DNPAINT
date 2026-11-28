@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ilustrador digital 2026</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Save flash overlay (pointer-events:none, shown briefly on Ctrl+S) -->
+    <div id="save-flash-overlay"></div>
+
+    <!-- Proyecto Galería -->
+    <div id="gallery-screen" class="gallery-overlay">
+        <header class="gallery-header">
+            <button id="gallery-back-btn" class="gallery-back-btn hidden">&lt; Back</button>
+            <span id="gallery-title" class="gallery-title">MI GALERÍA (0)</span>
+        </header>
+        
+        <main class="gallery-content">
+            <!-- Grid View -->
+            <div id="gallery-grid" class="gallery-grid">
+                <!-- Thumbnail items will be dynamically generated -->
+            </div>
+            
+            <!-- Detail View -->
+            <div id="gallery-detail" class="gallery-detail hidden">
+                <div class="detail-img-container">
+                    <img id="detail-img" src="" alt="Vista previa">
+                </div>
+                <div class="detail-info">
+                    <div class="detail-row-top">
+                        <div class="detail-title-container">
+                            <span class="detail-label-inline">Título: </span>
+                            <span id="detail-title" class="detail-value">mi obra</span>
+                            <button id="detail-rename-btn" class="detail-rename-btn" title="Renombrar">✏️</button>
+                        </div>
+                        <div>
+                            <span class="detail-label-inline">Capas: </span>
+                            <span id="detail-layers-count" class="detail-value">0</span>
+                        </div>
+                    </div>
+                    <div class="detail-row-bottom">
+                        <div class="detail-meta">TAMAÑO: <span id="detail-size">0 x 0</span></div>
+                        <div class="detail-meta">TIEMPO: <span id="detail-time">00:00:00</span></div>
+                    </div>
+                    <button class="gallery-delete-btn" id="detail-delete-btn">ELIMINAR OBRA</button>
+                </div>
+            </div>
+        </main>
+        
+        <footer class="gallery-footer">
+            <button id="gallery-add-btn" title="Nuevo Proyecto">
+                <img src="imagenes/cruz.png" alt="Nuevo">
+            </button>
+            <button id="gallery-edit-btn" disabled>
+                <img src="imagenes/EDITAR.png" alt="Editar">
+                <span>EDITAR</span>
+            </button>
+        </footer>
+    </div>
+
+    <!-- Menú Inicial de Configuración -->
+    <div id="startup-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-content" style="position: relative;">
+            <button id="startup-close-btn" class="startup-close-btn" title="Cancelar / Cerrar">✕</button>
+            <h1>Bienvenido a Pro Illustrator</h1>
+            <p>Configura tu espacio de trabajo</p>
+            <div class="input-field" style="margin-bottom: 15px; text-align: left;">
+                <label style="display: block; margin-bottom: 5px; font-size: 14px; color: #ccc;">Tipo de Proyecto</label>
+                <select id="project-type-select"
+                    style="width: 100%; padding: 8px; border-radius: 5px; background: #222; color: white; border: 1px solid #444; outline: none; cursor: pointer;">
+                    <option value="illustration">🎨 Ilustración (Estándar)</option>
+                    <option value="animation">🎬 Animación (Fotogramas)</option>
+                    <option value="360">🌐 Panorama 360°</option>
+                </select>
+            </div>
+
+            <div class="input-field" style="margin-bottom: 15px; text-align: left;">
+                <label style="display: block; margin-bottom: 5px; font-size: 14px; color: #ccc;">Plantillas de
+                    Tamaño</label>
+                <select id="canvas-preset-select"
+                    style="width: 100%; padding: 8px; border-radius: 5px; background: #222; color: white; border: 1px solid #444; outline: none; cursor: pointer;">
+                    <option value="1920x1080">Full HD (1920 x 1080)</option>
+                    <option value="1280x720">HD (1280 x 720)</option>
+                    <option value="1080x1080">Cuadrado / IG (1080 x 1080)</option>
+                    <option value="1275x1650">Carta (1275 x 1650)</option>
+                    <option value="1000x1500">Oficio (1000 x 1500)</option>
+                    <option value="1240x1754">A4 (1240 x 1754)</option>
+                    <option value="custom">Personalizado</option>
+                </select>
+            </div>
+
+            <div class="setup-group" style="align-items: flex-end;">
+                <div class="input-field">
+                    <label>Ancho (px)</label>
+                    <input type="number" id="canvas-width" value="1920">
+                </div>
+                <button id="swap-dimensions-btn" title="Intercambiar Orientación (Horizontal/Vertical)"
+                    style="background: #333; border: 1px solid #555; color: white; border-radius: 5px; cursor: pointer; padding: 0 15px; height: 42px; font-size: 20px; display: flex; align-items: center; justify-content: center; transition: background 0.2s;">
+                    ⇄
+                </button>
+                <div class="input-field">
+                    <label>Alto (px)</label>
+                    <input type="number" id="canvas-height" value="1080">
+                </div>
+            </div>
+
+            <div class="setup-actions">
+                <button id="create-btn" class="primary-btn">Crear lienzo en blanco</button>
+                <div class="divider">o</div>
+                <button id="import-btn" class="secondary-btn">Importar imagen</button>
+                <input type="file" id="file-input" accept="image/*" class="hidden">
+            </div>
+        </div>
+    </div>
+
+    <!-- Canvas Resize Panel (Floating) -->
+    <div id="resize-panel" class="floating-menu hidden"
+        style="width: 280px; top: 100px; left: calc(100vw - 310px); bottom: auto; z-index: 3000; background: rgba(255,255,255,0.95); backdrop-filter: blur(5px);">
+        <div class="menu-header" style="cursor: move;" id="resize-header">
+            <label>Tamaño del Lienzo</label>
+        </div>
+
+        <div style="padding: 15px; display: flex; flex-direction: column; gap: 15px;">
+            <div class="setup-group">
+                <div class="input-field">
+                    <label>Ancho (px)</label>
+                    <input type="number" id="resize-width" min="1" max="8000">
+                </div>
+                <div class="input-field">
+                    <label>Alto (px)</label>
+                    <input type="number" id="resize-height" min="1" max="8000">
+                </div>
+            </div>
+
+            <!-- Botón de Ajuste Automático al contenido -->
+            <button id="resize-auto-fit-btn" class="secondary-btn" style="padding: 8px 12px; font-weight: 600; font-size: 12px; display: flex; align-items: center; justify-content: center; gap: 6px; background: rgba(59, 130, 246, 0.1); color: #2563eb; border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 8px; cursor: pointer; transition: all 0.2s;" title="Ajustar dimensiones exactamente al contenido ilustrado">
+                ✨ Ajuste automático
+            </button>
+
+            <!-- Botones de rotación del lienzo -->
+            <div style="display:flex; gap:8px; justify-content:center; align-items:center;">
+                <button id="rotate-canvas-left-btn" class="canvas-rotate-btn" title="Rotar lienzo 90° a la izquierda">
+                    <img src="iconos preferencias/ROTAR a la isquierda.png" alt="Rotar izquierda">
+                    <span>−90°</span>
+                </button>
+                <button id="rotate-canvas-right-btn" class="canvas-rotate-btn" title="Rotar lienzo 90° a la derecha">
+                    <img src="iconos preferencias/ROTAR a la derecha.png" alt="Rotar derecha">
+                    <span>+90°</span>
+                </button>
+            </div>
+
+            <div class="anchor-grid-container">
+                <label
+                    style="font-size:10px; font-weight:700; color:#888; text-align:center; display:block; margin-bottom:8px;">ANCLAR
+                    CONTENIDO</label>
+                <div class="input-field" style="margin-bottom: 12px;">
+                    <label style="font-size: 11px;">MODO LIBRE</label>
+                    <button id="toggle-resize-libre" class="layer-action-btn"
+                        style="padding: 4px 8px; font-size: 11px;">ON</button>
+                </div>
+                <div class="anchor-grid">
+                    <button class="anchor-dot" data-anchor="tl" title="Arriba Izquierda"></button>
+                    <button class="anchor-dot" data-anchor="tc" title="Arriba Centro"></button>
+                    <button class="anchor-dot" data-anchor="tr" title="Arriba Derecha"></button>
+                    <button class="anchor-dot" data-anchor="ml" title="Medio Izquierda"></button>
+                    <button class="anchor-dot active" data-anchor="mc" title="Centro"></button>
+                    <button class="anchor-dot" data-anchor="mr" title="Medio Derecha"></button>
+                    <button class="anchor-dot" data-anchor="bl" title="Abajo Izquierda"></button>
+                    <button class="anchor-dot" data-anchor="bc" title="Abajo Centro"></button>
+                    <button class="anchor-dot" data-anchor="br" title="Abajo Derecha"></button>
+                </div>
+            </div>
+
+            <div class="setup-actions" style="margin-top: 5px;">
+                <button id="resize-apply-btn" class="primary-btn" style="flex:1;">Aplicar</button>
+                <button id="resize-cancel-btn" class="secondary-btn" style="flex:1;">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-container blur-content" id="main-app">
+        <!-- Barra Superior de Iconos (Subherramientas Dinámicas) -->
+        <div id="top-subtool-bar" class="top-subtool-bar hidden" title="Opciones de herramienta"></div>
+
+        <aside class="sidebar">
+            <div class="sidebar-icons">
+                <button class="tool-btn" id="btn-config" title="Configuración (S)">
+                    <img src="imagenes/simbolo engranaje.png" alt="Configuración">
+                </button>
+
+                <div class="opacity-settings">
+                    <div class="size-slider-wrapper">
+                        <div class="slider-container vertical tertiary">
+                            <img src="imagenes/simbolo ojo abierto.png" class="mini-icon" id="eye-icon">
+                            <span id="opacity-value">100%</span>
+                            <input type="range" id="brush-opacity" min="1" max="100" value="100" orient="vertical">
+                        </div>
+                        <!-- Opacity preset tab -->
+                        <div class="size-preset-tab" id="opacity-preset-tab">
+                            <svg width="8" height="14" viewBox="0 0 8 14" fill="none">
+                                <path d="M1 1L7 7L1 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" />
+                            </svg>
+                        </div>
+                        <!-- Opacity preset popup -->
+                        <div class="size-preset-popup hidden" id="opacity-preset-popup">
+                            <div class="size-preset-title">Opacidad rápida</div>
+                            <div class="size-preset-grid" id="opacity-preset-grid"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="spacer"></div>
+                <div class="brush-settings">
+                    <div class="size-slider-wrapper">
+                        <div class="slider-container vertical">
+                            <img src="imagenes/simbolo de tamaño.png" class="mini-icon">
+                            <span id="size-value">12</span>
+                            <input type="range" id="brush-size" min="0.1" max="100" step="0.1" value="12"
+                                orient="vertical">
+                        </div>
+                        <!-- Size preset tab -->
+                        <div class="size-preset-tab" id="size-preset-tab">
+                            <svg width="8" height="14" viewBox="0 0 8 14" fill="none">
+                                <path d="M1 1L7 7L1 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" />
+                            </svg>
+                        </div>
+                        <!-- Size preset popup (inside wrapper = no dead zone) -->
+                        <div class="size-preset-popup hidden" id="size-preset-popup">
+                            <div class="size-preset-title">Tamaños rápidos</div>
+                            <div class="size-preset-grid" id="size-preset-grid"></div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <button class="tool-btn active" id="btn-brush" title="Pincel">
+                    <img src="imagenes/simbolo pincel.png" alt="Pincel">
+                </button>
+
+                <!-- Brush Type Menu (Floating) -->
+                <div id="brush-type-menu" class="floating-menu hidden">
+                    <div class="menu-header">
+                        <label>Atajo Pincel</label>
+                        <input type="text" id="brush-menu-shortcut" maxlength="1" value="}">
+                    </div>
+                    <div class="menu-scroll-area">
+                        <ul id="brush-types-list"></ul>
+                    </div>
+                </div>
+
+                <button class="tool-btn" id="btn-colors" title="Colores">
+                    <div id="color-preview-btn-indicator"
+                        style="width: 24px; height: 24px; border-radius: 6px; border: 2px solid rgba(255,255,255,0.8); background-color: #000000; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.5);">
+                    </div>
+                </button>
+
+                <!-- Menú de Colores -->
+                <div id="colors-menu" class="floating-menu hidden">
+                    <div class="menu-header">
+                        <label>Atajo Colores</label>
+                        <input type="text" id="colors-menu-shortcut" maxlength="1" value="-">
+                    </div>
+                    <div class="color-picker-section">
+                        <input type="color" id="main-color-picker" value="#000000">
+                        <button id="add-to-palette-btn">Añadir a paleta</button>
+                    </div>
+                    <div class="palette-container">
+                        <div id="palette-grid" class="palette-grid">
+                            <!-- Cells generated by JS -->
+                        </div>
+                    </div>
+                </div>
+                <button class="tool-btn" id="btn-filters" title="Filtros">
+                    <img src="imagenes/simbolo FILTROS.png" alt="Filtros">
+                </button>
+
+                <!-- Menú de Filtros -->
+                <div id="filters-menu" class="floating-menu hidden">
+                    <div class="menu-header">
+                        <label>Filtros</label>
+                    </div>
+                    <div id="filter-icons-grid">
+                        <button class="filter-icon-btn filter-opt-btn" data-filter="blackwhite"
+                            title="Blanco y Negro (Lineart)">
+                            <img src="iconos filtros/blanco y negro.png" alt="Blanco y Negro">
+                            <span>Blanco y Negro</span>
+                        </button>
+                        <button class="filter-icon-btn filter-opt-btn" data-filter="levels" title="Curvas de Nivel">
+                            <img src="iconos filtros/curvas de nivel.png" alt="Curvas de Nivel">
+                            <span>Curvas de Nivel</span>
+                        </button>
+                        <button class="filter-icon-btn filter-opt-btn" data-filter="hue" title="Cambiar Tono de Color">
+                            <img src="iconos filtros/cambiar tono.png" alt="Cambiar Tono">
+                            <span>Cambiar Tono</span>
+                        </button>
+                        <button class="filter-icon-btn filter-opt-btn" data-filter="edges"
+                            title="Encontrar Bordes (Lineart)">
+                            <img src="iconos filtros/encontrar bordes.png" alt="Encontrar Bordes">
+                            <span>Encontrar Bordes</span>
+                        </button>
+                        <button class="filter-icon-btn filter-opt-btn" data-filter="invert" title="Invertir Colores">
+                            <img src="iconos filtros/invertir colores.png" alt="Invertir Colores">
+                            <span>Invertir Colores</span>
+                        </button>
+                        <button class="filter-icon-btn filter-opt-btn" data-filter="chroma"
+                            title="Quitar Fondo (Chroma Key)">
+                            <img src="iconos filtros/quitar fondo.png" alt="Quitar Fondo">
+                            <span>Quitar Fondo</span>
+                        </button>
+                        <button class="filter-icon-btn filter-opt-btn" data-filter="sharpen" title="Marcar Nitidez">
+                            <img src="iconos filtros/marcar nitidez.png" alt="Marcar Nitidez">
+                            <span>Marcar Nitidez</span>
+                        </button>
+                        <button class="filter-icon-btn filter-opt-btn" data-filter="gauss" title="Difuminado Gaussiano">
+                            <img src="iconos filtros/difuminado gausiano.png" alt="Difuminado Gaussiano">
+                            <span>Dif. Gaussiano</span>
+                        </button>
+                        <button class="filter-icon-btn filter-opt-btn" data-filter="posterize" title="Posterizar">
+                            <img src="iconos filtros/posterizar.png" alt="Posterizar">
+                            <span>Posterizar</span>
+                        </button>
+                        <button class="filter-icon-btn filter-opt-btn" data-filter="outline" title="Contorno (Stroke)">
+                            <img src="iconos filtros/contorno.png" alt="Contorno">
+                            <span>Contorno</span>
+                        </button>
+                        <button class="filter-icon-btn filter-opt-btn" data-filter="multitone" title="Multitono">
+                            <img src="iconos filtros/multitono.png" alt="Multitono">
+                            <span>Multitono</span>
+                        </button>
+                        <button class="filter-icon-btn filter-opt-btn" data-filter="warp" title="Malla de pines">
+                            <img src="iconos filtros/maya de pines.png" alt="Malla de pines">
+                            <span>Malla de pines</span>
+                        </button>
+                    </div>
+                </div>
+                <button class="tool-btn" id="btn-multi" title="Multiherramienta">
+                    <img src="imagenes/simbolo multiherramientas.png" alt="Multiherramienta">
+                </button>
+
+                <!-- Multi-Tool Menu (Floating) -->
+                <div id="multi-tool-menu" class="floating-menu hidden">
+                    <div class="menu-header">
+                        <label>Atajo principal</label>
+                        <input type="text" id="main-tool-shortcut" maxlength="1" value="+">
+                    </div>
+                    <div class="menu-scroll-area">
+                        <ul id="tools-list">
+                            <!-- Tools will be generated here by JS -->
+                        </ul>
+                    </div>
+                </div>
+
+                <button class="tool-btn" id="btn-layers" title="Capas">
+                    <img src="simbolo capas.png" alt="Capas">
+                </button>
+
+                <!-- Menú de Capas -->
+                <div id="layers-menu" class="floating-menu hidden">
+                    <div class="menu-header">
+                        <label>Atajo Capas</label>
+                        <input type="text" id="layers-menu-shortcut" maxlength="1" value=".">
+                    </div>
+                    <div class="layers-global-actions" style="flex-direction: row; flex-wrap: wrap;">
+                        <button class="layer-action-icon-btn" id="new-layer-btn" title="Nueva capa">
+                            <img src="iconos acciones de capas/nueva capa.png" alt="Nueva capa">
+                        </button>
+                        <button class="layer-action-icon-btn" id="duplicate-layer-btn" title="Duplicar capa">
+                            <img src="iconos acciones de capas/duplicar capa.png" alt="Duplicar capa">
+                        </button>
+                        <button class="layer-action-icon-btn" id="import-layer-btn" title="Importar imagen">
+                            <img src="iconos acciones de capas/importar imagen.png" alt="Importar imagen">
+                        </button>
+                        <button class="layer-action-icon-btn" id="insert-layer-btn" title="Insertar capa desde lienzo">
+                            <img src="iconos acciones de capas/insertar capa desde el lienzo.png" alt="Insertar capa">
+                        </button>
+                        <button class="layer-action-icon-btn" id="move-layer-btn" title="Mover contenido de capa">
+                            <img src="iconos acciones de capas/Mover capa.png" alt="Mover capa">
+                        </button>
+                        <button class="layer-action-icon-btn" id="toggle-bg-btn"
+                            title="Fondo sólido (Click derecho para color)">
+                            <img id="toggle-bg-icon" src="iconos acciones de capas/modo 1.png" alt="Fondo transparente">
+                        </button>
+                    </div>
+                    <div class="menu-scroll-area">
+                        <ul id="layers-list">
+                            <!-- Ejemplo de capa visual -->
+                            <li class="layer-item">
+                                <div class="layer-main-info">
+                                    <div class="layer-thumbnail"></div>
+                                    <span class="layer-name">Capa 1</span>
+                                </div>
+                                <div class="layer-controls">
+                                    <input type="range" class="layer-opacity-slider" min="0" max="100" value="100">
+                                    <div class="layer-buttons">
+                                        <button class="mini-tool-btn" title="Visible"><img
+                                                src="imagenes/simbolo ojo abierto.png"></button>
+                                        <button class="mini-tool-btn" title="Configurar"><img
+                                                src="imagenes/simbolo engranaje.png"></button>
+                                        <button class="mini-tool-btn" title="Bloquear"><img
+                                                src="imagenes/simbolo multiherramientas.png"></button>
+                                        <button class="mini-tool-btn delete" title="Borrar">×</button>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="spacer"></div>
+                <button class="tool-btn" id="btn-main-actions" title="Acciones y Guardado">
+                    <img src="imagenes/simbolo descargar.png" alt="Acciones">
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Actions Menu -->
+        <div id="main-actions-menu" class="floating-menu hidden" style="bottom: 80px; left: 85px;">
+            <div class="menu-header"><label>Acciones</label></div>
+            <div class="layers-global-actions">
+                <button id="action-download-png" class="layer-action-btn">Descargar como PNG</button>
+                <button id="action-copy-all" class="layer-action-btn">Copiar imagen al portapapeles</button>
+                <button id="action-save-project" class="layer-action-btn">Guardar Proyecto</button>
+                <button id="action-gallery" class="layer-action-btn">Guardar y Salir a Galería</button>
+            </div>
+        </div>
+
+        <div id="config-menu" class="floating-menu hidden" style="bottom: 80px; left: 320px;">
+            <div class="menu-header">
+                <label>Preferencias</label>
+                <input type="text" id="config-shortcut" maxlength="1" value="{">
+            </div>
+            <div class="config-grid config-grid-large">
+                <button class="config-card config-card-large" id="btn-resize-canvas" title="Cambiar tamaño del lienzo">
+                    <img src="iconos preferencias/cambiar de tamaño.png" alt="Cambiar tamaño">
+                    <span class="config-card-title">Cambiar tamaño</span>
+                </button>
+                <button class="config-card config-card-large" id="btn-fullscreen" title="Pantalla completa">
+                    <img src="iconos preferencias/pantalla completa.png" alt="Pantalla completa">
+                    <span class="config-card-title" id="fullscreen-title">Pantalla completa</span>
+                </button>
+                <button class="config-card config-card-large" id="btn-toggle-project-type" title="Cambiar tipo de proyecto">
+                    <img src="iconos preferencias/cambiar a animacion o a ilustracion.png" alt="Cambiar tipo">
+                    <span class="config-card-title" id="toggle-project-type-label">A Animación</span>
+                </button>
+                <button class="config-card config-card-large" id="btn-save-duplicate" title="Guardar copia en galería">
+                    <img src="iconos preferencias/guardar proyecto duplicado.png" alt="Guardar copia">
+                    <span class="config-card-title">Guardar copia</span>
+                </button>
+            </div>
+            <div class="config-grid config-grid-small">
+                <button class="config-card config-card-small" id="toggle-copy-mode">
+                    <img src="iconos preferencias/metodo de copiado.png" alt="Copiado">
+                    <span class="config-card-label">Copiado</span>
+                    <span class="config-card-value" id="copy-mode-value">POR CAPA</span>
+                </button>
+                <button class="config-card config-card-small" id="toggle-paste-layer">
+                    <img src="iconos preferencias/pegar en nueva capa.png" alt="Pegar">
+                    <span class="config-card-label">Pegar en nueva</span>
+                    <span class="config-card-value" id="paste-layer-value">OFF</span>
+                </button>
+                <button class="config-card config-card-small" id="toggle-cursor-mode">
+                    <img src="iconos preferencias/puntero.png" alt="Puntero">
+                    <span class="config-card-label">Puntero</span>
+                    <span class="config-card-value" id="cursor-mode-value">SIEMPRE VISIBLE</span>
+                </button>
+                <button class="config-card config-card-small" id="toggle-smoothing">
+                    <img src="iconos preferencias/suavisado.png" alt="Suavizado">
+                    <span class="config-card-label">Suavizado</span>
+                    <span class="config-card-value" id="smoothing-value">ON</span>
+                </button>
+            </div>
+        </div>
+
+        <main class="canvas-area">
+            <div id="indicator-container">
+                <div id="active-tool-indicator">Pincel</div>
+
+                <button id="reset-rotation-btn" class="hidden">Rotación original</button>
+            </div>
+            <div id="layer-status-indicator"
+                style="position: absolute; top: 20px; right: 20px; background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(5px); color: #333; padding: 5px 15px; border-radius: 20px; font-size: 13px; font-weight: bold; z-index: 50; pointer-events: none; box-shadow: 0 2px 10px rgba(0,0,0,0.1); display: flex; gap: 8px;">
+                <span id="layer-status-pos"></span><span id="layer-status-name" style="color: #00aa00;"></span>
+            </div>
+            <div id="layer-quick-btns"
+                style="position: absolute; top: 60px; right: 20px; z-index: 50; display: flex; flex-direction: column; gap: 5px; align-items: flex-end;">
+                <button id="qbtn-alpha" title="Bloqueo Alpha"
+                    style="background: rgba(255,255,255,0.4); backdrop-filter: blur(5px); border: 1px solid rgba(255,255,255,0.5); color: #333; padding: 3px 10px; border-radius: 12px; font-size: 10px; font-weight: bold; cursor: pointer; transition: all 0.2s; white-space: nowrap;">&#945;
+                    Alpha</button>
+                <button id="qbtn-clip" title="Máscara de Recorte"
+                    style="background: rgba(255,255,255,0.4); backdrop-filter: blur(5px); border: 1px solid rgba(255,255,255,0.5); color: #333; padding: 3px 10px; border-radius: 12px; font-size: 10px; font-weight: bold; cursor: pointer; transition: all 0.2s; white-space: nowrap;">&#9988;
+                    Recorte</button>
+                <button id="qbtn-merge" title="Combinar con la de abajo"
+                    style="background: rgba(255,255,255,0.4); backdrop-filter: blur(5px); border: 1px solid rgba(255,255,255,0.5); color: #333; padding: 3px 10px; border-radius: 12px; font-size: 10px; font-weight: bold; cursor: pointer; transition: all 0.2s; white-space: nowrap;">&#8609;
+                    Combinar</button>
+            </div>
+            <div id="bottom-sliders-wrapper">
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <div class="floating-slider-panel hidden" id="blur-settings-container">
+                        <div class="floating-slider-header">
+                            <span>Difuminado (Blur)</span>
+                            <span id="blur-value" class="floating-slider-value">0</span>
+                        </div>
+                        <input type="range" id="brush-blur" class="floating-slider" min="0" max="100" value="0">
+                    </div>
+
+                    <div class="floating-slider-panel">
+                        <div class="floating-slider-header">
+                            <span>Estabilizador</span>
+                            <button id="stab-mode-btn" title="Cambiar modo de estabilizador"
+                                style="background:rgba(255,255,255,0.10);border:1px solid rgba(255,255,255,0.18);border-radius:4px;color:#8cf;font-size:9px;font-weight:700;padding:1px 5px;cursor:pointer;line-height:1.4;letter-spacing:0.04em;">POST</button>
+                            <span id="stabilizer-value" class="floating-slider-value">3</span>
+                        </div>
+                        <input type="range" id="stabilizer-slider" class="floating-slider" min="0" max="15" value="3">
+                    </div>
+                </div>
+
+                <div class="floating-slider-panel">
+                    <div class="floating-slider-header">
+                        <span>Sensibilidad (Presión)</span>
+                        <span id="pressure-value" class="floating-slider-value">60%</span>
+                    </div>
+                    <input type="range" id="pressure-slider" class="floating-slider" min="0" max="200" value="60">
+                </div>
+
+                <div class="floating-slider-panel">
+                    <div class="floating-slider-header">
+                        <span>Velocidad</span>
+                        <button id="velocity-mode-btn" title="Cambiar modo de velocidad"
+                            style="background:rgba(255,255,255,0.10);border:1px solid rgba(255,255,255,0.18);border-radius:4px;color:#aaa;font-size:9px;font-weight:700;padding:1px 5px;cursor:pointer;line-height:1.4;letter-spacing:0.04em;">LENTO=+</button>
+                        <span id="velocity-value" class="floating-slider-value">0%</span>
+                    </div>
+                    <input type="range" id="velocity-slider" class="floating-slider" min="0" max="100" value="0">
+                </div>
+            </div>
+            <div id="eyedropper-preview" class="hidden">
+                <div class="color-circle"></div>
+                <div class="color-hex">#000000</div>
+            </div>
+            <div id="flip-controls" class="floating-flip-container hidden">
+                <button class="floating-flip-btn" id="flip-h-btn" title="Voltear Horizontalmente">
+                    <img src="voltear horizontalmente.png">
+                </button>
+                <button class="floating-flip-btn" id="flip-v-btn" title="Voltear Verticalmente">
+                    <img src="voltear verticalmente.png">
+                </button>
+            </div>
+            <canvas id="drawing-canvas"></canvas>
+        </main>
+
+        <!-- Barra Inferior de Animación (Flotante y Semitransparente) -->
+        <div id="animation-bottom-bar" class="animation-bottom-bar hidden">
+            <button id="add-frame-btn" class="anim-btn add-btn" title="Añadir fotograma">+</button>
+            <div id="animation-frames-strip" class="animation-frames-strip">
+                <!-- Miniaturas de fotogramas generadas dinámicamente -->
+            </div>
+            <div class="animation-controls">
+                <button id="anim-play-btn" class="anim-btn play-btn" title="Reproducir / Pausar">▶</button>
+                <span id="anim-frame-counter" class="anim-frame-counter">1 / 1</span>
+                <div class="anim-stacked-settings">
+                    <div class="anim-fps-container">
+                        <label for="anim-fps-input">FPS:</label>
+                        <input type="number" id="anim-fps-input" min="1" max="60" value="12">
+                    </div>
+                    <div class="anim-fps-container" title="Visibilidad de papel cebolla (%)">
+                        <label for="anim-onion-input">V.cebolla:</label>
+                        <input type="number" id="anim-onion-input" min="0" max="100" value="20">%
+                    </div>
+                </div>
+                <button id="anim-clear-onion-btn" class="anim-btn" style="padding: 3px 8px; font-size: 11px;" title="Restaurar / Quitar todas las guías cebolla">🧹 Limpiar guías</button>
+            </div>
+        </div>
+
+        <!-- Menú Contextual de Fotogramas (Click Derecho) -->
+        <div id="frame-context-menu" class="frame-context-menu hidden">
+            <button id="frame-ctx-onion" class="frame-ctx-item">🧅 Usar de guía cebolla</button>
+            <div class="frame-ctx-divider"></div>
+            <button id="frame-ctx-dup" class="frame-ctx-item">📋 Duplicar casilla</button>
+            <button id="frame-ctx-dup-end" class="frame-ctx-item">⏩ Duplicar al final</button>
+            <button id="frame-ctx-dup-start" class="frame-ctx-item">⏪ Duplicar al inicio</button>
+            <div class="frame-ctx-divider"></div>
+            <button id="frame-ctx-del" class="frame-ctx-item danger">🗑️ Eliminar casilla</button>
+        </div>
+    </div>
+
+    <!-- Filter Adjustment Panel (Floating) -->
+    <div id="filter-modal" class="floating-menu hidden"
+        style="width: 320px; top: 100px; left: calc(100vw - 350px); bottom: auto; z-index: 3000;">
+        <div class="menu-header" style="cursor: move;" id="filter-header">
+            <label id="filter-title">Filtro</label>
+        </div>
+        <p id="filter-desc" style="font-size: 11px; color: #666; margin: 10px 0;">Ajusta los parámetros.</p>
+
+        <div id="filter-controls-container"
+            style="display: flex; flex-direction: column; gap: 15px; margin-bottom: 20px;">
+            <!-- Sliders with precision buttons will be injected here -->
+        </div>
+
+        <div class="setup-actions" style="gap: 10px;">
+            <button id="filter-apply-btn" class="primary-btn" style="padding: 10px;">Aplicar</button>
+            <button id="filter-cancel-btn" class="secondary-btn" style="padding: 10px;">Cancelar</button>
+        </div>
+    </div>
+
+    <!-- Auto-Fit Canvas Modal (Floating) -->
+    <div id="autofit-modal" class="floating-menu hidden"
+        style="width: 310px; top: 120px; left: calc(100vw - 340px); bottom: auto; z-index: 3100; background: rgba(255,255,255,0.95); backdrop-filter: blur(8px); padding: 18px; border-radius: 12px; box-shadow: 0 8px 25px rgba(0,0,0,0.25);">
+        <div class="menu-header" style="cursor: move;" id="autofit-header">
+            <label style="font-weight: 700; font-size: 14px; color: #1e293b;">✨ Ajuste Automático</label>
+        </div>
+        <p style="font-size: 11px; color: #64748b; margin: 8px 0 14px 0; line-height: 1.4;">Ajusta el umbral alpha para ignorar píxeles semitransparentes o pequeños residuos.</p>
+
+        <div style="display: flex; flex-direction: column; gap: 14px; margin-bottom: 18px;">
+            <div>
+                <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 6px;">
+                    <span>Umbral Alpha</span>
+                    <span id="autofit-alpha-val" style="color: #2563eb; font-weight: 700;">10</span>
+                </div>
+                <input type="range" id="autofit-alpha-slider" min="1" max="255" value="10" style="width: 100%; accent-color: #2563eb;">
+            </div>
+
+            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; font-size: 12px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="color: #64748b;">Lienzo calculado:</span>
+                    <strong id="autofit-result-size" style="color: #0f172a; font-size: 13px;">0 x 0 px</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px;">
+                    <span style="color: #94a3b8;">Origen (minX, minY):</span>
+                    <span id="autofit-result-pos" style="color: #475569; font-family: monospace;">(0, 0)</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="setup-actions" style="gap: 10px;">
+            <button id="autofit-apply-btn" class="primary-btn" style="flex: 1; padding: 9px; font-weight: 600;">Aplicar Ajuste</button>
+            <button id="autofit-cancel-btn" class="secondary-btn" style="flex: 1; padding: 9px;">Cancelar</button>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════
+         Módulos de la aplicación (en orden de dependencia)
+         Para editar un sistema específico, abre solo ese archivo.
+         Ver GUIA.md para el índice completo.
+    ═══════════════════════════════════════════════ -->
+    <script src="js/globals.js"></script>
+    <script src="js/tiled-engine.js"></script>
+    <script src="js/history.js"></script>
+    <script src="js/filters.js"></script>
+    <script src="js/canvas-resize-modal.js"></script>
+    <script src="js/save-system.js"></script>
+    <script src="js/selection-ui.js"></script>
+    <script src="js/selection-mask.js"></script>
+    <script src="js/modify-selection.js"></script>
+    <script src="js/clipboard-export.js"></script>
+    <script src="js/canvas-resize-logic.js"></script>
+    <script src="js/canvas-setup.js"></script>
+    <script src="js/palette.js"></script>
+    <script src="js/layers.js"></script>
+    <script src="js/bucket.js"></script>
+    <script src="js/pointer-events.js"></script>
+    <script src="js/brush-drawing.js"></script>
+    <script src="js/push-tool.js"></script>
+    <script src="js/shape-render.js"></script>
+    <script src="js/render.js"></script>
+    <script src="js/mode-360.js"></script>
+    <script src="js/animation.js"></script>
+    <script src="js/tools.js"></script>
+    <script src="js/shortcuts.js"></script>
+    <script src="js/init.js"></script>
+</body>
+
+</html>
